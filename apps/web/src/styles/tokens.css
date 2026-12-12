@@ -1,0 +1,159 @@
+/* ============================================================
+   RedeProtege — Design Tokens
+   Identidade visual "RedeProtege — Identidade visual" (Claude Design):
+   símbolo de escudo formado por uma rede de pessoas conectadas, paleta
+   Ameixa / Violeta / Lilás / Lavanda / Âmbar, Bricolage Grotesque nos
+   títulos e Atkinson Hyperlegible no texto (alta legibilidade).
+
+   As fontes são carregadas por `next/font/google` em `app/layout.tsx`:
+   o Next baixa os arquivos no build e os serve do próprio domínio, o que
+   mantém a CSP `font-src 'self'` (nenhum CDN de terceiros em runtime).
+   ============================================================ */
+
+:root {
+  /* ------ Paleta da marca ------------------------------------------------ */
+  --rp-ameixa: #2E1A47;         /* texto principal, fundos escuros */
+  --rp-ameixa-2: #43285F;       /* superfícies elevadas sobre ameixa */
+  --rp-violeta: #6B3FA0;        /* cor primária */
+  --rp-violeta-escuro: #5A3389; /* hover / superfícies sobre violeta */
+  --rp-violeta-claro: #8E63C7;  /* símbolo sobre fundo escuro */
+  --rp-lilas: #C9B3E6;
+  --rp-lilas-claro: #E4D6F5;    /* bordas, halos de ilustração */
+  --rp-lavanda: #F5F0FA;        /* fundos suaves, cards */
+  --rp-ambar: #F2B544;          /* destaque: núcleo do símbolo, CTA sobre ameixa */
+  --rp-tinta-suave: #5A4A6E;    /* texto secundário sobre claro */
+  --rp-sobre-escuro: #E9E0F4;   /* texto corrido sobre ameixa */
+  --rp-sobre-escuro-2: #D9CBEB; /* eyebrow / legenda sobre ameixa */
+
+  /* ------ Dimensões ------------------------------------------------------ */
+  --radius: 0.75rem;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-full: 9999px;
+
+  /* ------ Tokens semânticos --------------------------------------------- */
+  --background: #FFFFFF;
+  --foreground: var(--rp-ameixa);
+  --card: #FFFFFF;
+  --card-foreground: var(--rp-ameixa);
+  --popover: #FFFFFF;
+  --popover-foreground: var(--rp-ameixa);
+  --muted: var(--rp-lavanda);
+  --muted-foreground: var(--rp-tinta-suave);
+  --accent: var(--rp-lavanda);
+  --accent-foreground: var(--rp-ameixa);
+  --secondary: var(--rp-lavanda);
+  --secondary-foreground: var(--rp-ameixa);
+  --border: var(--rp-lilas-claro);
+  /* Borda de campos: precisa de 3:1 contra o branco (WCAG 1.4.11). */
+  --input: var(--rp-violeta-claro);
+
+  --primary: var(--rp-violeta);
+  --primary-hover: var(--rp-violeta-escuro);
+  --primary-foreground: #FFFFFF;
+  --ring: var(--rp-violeta);
+  --highlight: var(--rp-ambar);
+  --highlight-foreground: var(--rp-ameixa);
+
+  --destructive: #B3261E;
+  --success: #2F7D4F;
+  --warning: var(--rp-ambar);
+  --info: var(--rp-violeta);
+
+  --sidebar: var(--rp-lavanda);
+  --sidebar-foreground: var(--rp-ameixa);
+  --sidebar-primary: var(--rp-violeta);
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #EDE4F7;
+  --sidebar-accent-foreground: var(--rp-ameixa);
+  --sidebar-border: var(--rp-lilas-claro);
+  --sidebar-ring: var(--rp-violeta);
+
+  /* Compatibilidade: o conteúdo já cadastrado (ex.: `accentColor` dos tipos
+     de violência) referencia estes nomes. Remapeados para a paleta. */
+  --accent-sky: var(--rp-violeta);
+  --accent-emerald: var(--rp-violeta-claro);
+  --accent-violet: var(--rp-violeta);
+  --accent-amber: var(--rp-ambar);
+  --accent-cyan: var(--rp-lilas);
+  --accent-indigo: var(--rp-ameixa);
+  --accent-teal: var(--rp-violeta-escuro);
+  --accent-rose: var(--rp-ambar);
+
+  --font-sans: var(--font-atkinson), "Atkinson Hyperlegible", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-bricolage), "Bricolage Grotesque", var(--font-sans);
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --shadow-xs: 0 1px 2px 0 rgb(46 26 71 / 0.05);
+  --shadow-sm: 0 1px 3px 0 rgb(46 26 71 / 0.07), 0 1px 2px -1px rgb(46 26 71 / 0.05);
+  --shadow-md: 0 6px 12px -4px rgb(46 26 71 / 0.10), 0 2px 4px -2px rgb(46 26 71 / 0.06);
+  --shadow-lg: 0 12px 24px -8px rgb(46 26 71 / 0.14);
+  --shadow-xl: 0 20px 32px -10px rgb(46 26 71 / 0.18);
+  --shadow-2xl: 0 28px 56px -16px rgb(46 26 71 / 0.24);
+  --shadow-ring: 0 0 0 3px rgb(107 63 160 / 0.25);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  --control-h-sm: 34px;
+  --control-h-md: 40px;
+  --control-h-lg: 52px;
+  --sidebar-w-expanded: 264px;
+  --sidebar-w-collapsed: 56px;
+  --header-h: 68px;
+  --container: 1120px;
+
+  /* ------ Tipografia ------------------------------------------------------ */
+  --text-display: 800 clamp(2.5rem, 6vw, 4.75rem)/1.02 var(--font-display);
+  --text-h1: 800 clamp(2rem, 4vw, 2.75rem)/1.08 var(--font-display);
+  --text-h2: 800 clamp(1.5rem, 2.6vw, 1.875rem)/1.15 var(--font-display);
+  --text-h3: 700 1.125rem/1.3 var(--font-sans);
+  --text-h4: 700 1rem/1.35 var(--font-sans);
+  --text-lead: 400 1.1875rem/1.55 var(--font-sans);
+  --text-body: 400 1rem/1.6 var(--font-sans);
+  --text-body-sm: 400 0.9375rem/1.5 var(--font-sans);
+  --text-caption: 400 0.8125rem/1.45 var(--font-sans);
+  --text-eyebrow: 700 0.875rem/1.35 var(--font-sans);
+  --text-mono: 400 0.875rem/1.45 var(--font-mono);
+
+  --tracking-eyebrow: 0.08em;
+  --tracking-tight: -0.03em;
+  --tracking-snug: -0.02em;
+}
+
+body, html { font-family: var(--font-sans); color: var(--foreground); background: var(--background); }
+
+.ds-display { font: var(--text-display); letter-spacing: var(--tracking-tight); }
+.ds-h1      { font: var(--text-h1);      letter-spacing: var(--tracking-tight); }
+.ds-h2      { font: var(--text-h2);      letter-spacing: var(--tracking-snug); }
+.ds-h3      { font: var(--text-h3); }
+.ds-h4      { font: var(--text-h4); }
+.ds-body    { font: var(--text-body); }
+.ds-body-sm { font: var(--text-body-sm); }
+.ds-caption { font: var(--text-caption); color: var(--muted-foreground); }
+.ds-eyebrow { font: var(--text-eyebrow); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--primary); }
+.ds-mono    { font: var(--text-mono); font-variant-numeric: tabular-nums; }
+
+.ds-card {
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-xl);
+}
+.ds-card-elevated {
+  background: var(--card);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  border: 1.5px solid var(--border);
+}

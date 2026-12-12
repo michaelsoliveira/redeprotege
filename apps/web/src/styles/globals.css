@@ -1,0 +1,21 @@
+@import "./tokens.css";
+@import "./components.css";
+@import "./brand.css";
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+body { font: var(--text-body); -webkit-font-smoothing: antialiased; }
+
+a { color: var(--primary); text-decoration: none; }
+a:hover { color: var(--rp-ameixa); text-decoration: underline; }
+
+:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+
+::selection { background: var(--rp-lilas-claro); color: var(--rp-ameixa); }

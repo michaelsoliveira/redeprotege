@@ -1,0 +1,109 @@
+services:
+  traefik:
+    image: traefik:v3.0
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --entrypoints.web.address=:80
+      - --entrypoints.websecure.address=:443
+      - --certificatesresolvers.letsencryptresolver.acme.httpchallenge=true
+      - --certificatesresolvers.letsencryptresolver.acme.httpchallenge.entrypoint=web
+      - --certificatesresolvers.letsencryptresolver.acme.email=${ACME_EMAIL}
+      - --certificatesresolvers.letsencryptresolver.acme.storage=/letsencrypt/acme.json
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - traefik_certs:/letsencrypt
+    networks: [app-network]
+    restart: unless-stopped
+    labels:
+      - "traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https"
+      - "traefik.http.middlewares.redirect-to-https.redirectscheme.permanent=true"
+      - "traefik.http.middlewares.secure-headers.headers.stsSeconds=63072000"
+      - "traefik.http.middlewares.secure-headers.headers.stsIncludeSubdomains=true"
+      - "traefik.http.middlewares.secure-headers.headers.stsPreload=true"
+      - "traefik.http.middlewares.secure-headers.headers.contentTypeNosniff=true"
+      - "traefik.http.middlewares.secure-headers.headers.frameDeny=true"
+      - "traefik.http.middlewares.secure-headers.headers.referrerPolicy=no-referrer"
+
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-postgres}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB:-redeprotege}
+    volumes:
+      - postgres_prod:/var/lib/postgresql/data
+    networks: [app-network]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # No Traefik labels, no published ports: only reachable from `web` over the
+  # internal Docker network as http://api:4000. This is the core of the BFF
+  # security model — the API is never exposed to the public internet.
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      - NODE_ENV=production
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-redeprotege}
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_EXPIRES_IN=8h
+      - PORT=4000
+      - THROTTLE_TTL=60000
+      - THROTTLE_LIMIT=300
+      # Tarja "Amapá agora" — coleta automática de manchetes (ver README).
+      - NEWS_FEED_ENABLED=${NEWS_FEED_ENABLED:-true}
+      - NEWS_FEED_INTERVAL_MINUTES=${NEWS_FEED_INTERVAL_MINUTES:-30}
+      - NEWS_FEED_AUTO_PUBLISH=${NEWS_FEED_AUTO_PUBLISH:-true}
+      - NEWS_FEED_URLS=${NEWS_FEED_URLS:-}
+      - RUN_SEED_ON_BOOT=false
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [app-network]
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_APP_URL: https://${DOMAIN}
+    environment:
+      - NODE_ENV=production
+      - INTERNAL_API_URL=http://api:4000
+      - JWT_SECRET=${JWT_SECRET}
+      - NEXT_PUBLIC_APP_URL=https://${DOMAIN}
+      - COOKIE_NAME=rp_session
+    depends_on:
+      - api
+    networks: [app-network]
+    restart: unless-stopped
+    deploy:
+      replicas: 2
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.web.rule=Host(`${DOMAIN}`)"
+      - "traefik.http.routers.web.entrypoints=websecure"
+      - "traefik.http.routers.web.tls.certresolver=letsencryptresolver"
+      - "traefik.http.routers.web.middlewares=secure-headers@docker"
+      - "traefik.http.services.web.loadbalancer.server.port=3000"
+      - "traefik.http.routers.web-insecure.rule=Host(`${DOMAIN}`)"
+      - "traefik.http.routers.web-insecure.entrypoints=web"
+      - "traefik.http.routers.web-insecure.middlewares=redirect-to-https@docker"
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  postgres_prod:
+  traefik_certs:

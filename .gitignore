@@ -1,0 +1,31 @@
+node_modules/
+.pnpm-store/
+
+# env
+.env
+.env.local
+apps/*/.env
+apps/*/.env.local
+
+# next.js
+apps/web/.next/
+apps/web/out/
+apps/web/next-env.d.ts
+
+# nest / prisma
+apps/api/dist/
+apps/api/generated/
+*.tsbuildinfo
+*.tsbuildinfo
+
+# logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# os
+.DS_Store
+
+# editors
+.vscode/
+.idea/

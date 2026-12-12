@@ -1,0 +1,387 @@
+/* ============================================================
+   RedeProtege — UI Kit styles
+   Base: ui_kits/web/app.css do projeto Claude Design, ajustado à
+   identidade RedeProtege (botões em pílula, cantos generosos, lavanda).
+   Class prefix: `ci-` for components defined here.
+   ============================================================ */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+#root { min-height: 100vh; }
+
+button { font: inherit; color: inherit; }
+
+a { color: inherit; text-decoration: none; }
+
+/* ------ Type helpers ----------------------------------------------------- */
+.ci-eyebrow {
+  margin: 0;
+  font: var(--text-eyebrow);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--primary);
+}
+.ci-h1 { margin: 4px 0 0; font: 800 2rem/1.1 var(--font-display); letter-spacing: var(--tracking-tight); }
+.ci-h3 { margin: 0; font: var(--text-h3); }
+
+/* ------ Buttons --------------------------------------------------------- */
+.ci-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: var(--control-h-md); padding: 0 18px;
+  border-radius: var(--radius-full);
+  font-weight: 700; font-size: 15px; line-height: 1;
+  text-decoration: none;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease,
+              box-shadow .15s ease, transform .15s ease;
+  user-select: none;
+}
+.ci-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-ring);
+  border-color: var(--ring);
+}
+.ci-btn:disabled { opacity: .55; cursor: not-allowed; pointer-events: none; }
+.ci-btn:active:not(:disabled) { transform: scale(0.97); }
+.ci-btn:hover { text-decoration: none; }
+.ci-btn--sm  { min-height: var(--control-h-sm); padding: 0 14px; font-size: 14px; }
+.ci-btn--lg  { min-height: var(--control-h-lg); padding: 0 26px; font-size: 17px; }
+.ci-btn--full{ width: 100%; }
+.ci-btn--primary {
+  background: var(--primary); color: var(--primary-foreground);
+  box-shadow: var(--shadow-xs);
+}
+.ci-btn--primary:hover  { background: var(--primary-hover); color: var(--primary-foreground); }
+.ci-btn--primary:active { background: var(--rp-ameixa); transform: translateY(0.5px); }
+.ci-btn--outline {
+  background: var(--background);
+  border: 2px solid var(--rp-lilas);
+  color: var(--foreground);
+}
+.ci-btn--outline:hover { background: var(--accent); border-color: var(--primary); color: var(--accent-foreground); }
+/* Âmbar: CTA principal sobre fundos ameixa (hero, faixa de emergência). */
+.ci-btn--accent { background: var(--highlight); color: var(--highlight-foreground); }
+.ci-btn--accent:hover { background: #F6C766; color: var(--highlight-foreground); }
+/* Contorno lilás sobre fundo ameixa. */
+.ci-btn--on-dark { background: transparent; border: 2px solid var(--rp-lilas); color: #FFFFFF; }
+.ci-btn--on-dark:hover { background: var(--rp-ameixa-2); color: #FFFFFF; }
+.ci-btn--ghost { background: transparent; color: var(--foreground); }
+.ci-btn--ghost:hover { background: var(--accent); }
+.ci-btn--secondary {
+  background: var(--secondary); color: var(--secondary-foreground);
+  box-shadow: var(--shadow-xs);
+}
+.ci-btn--secondary:hover { background: var(--rp-lilas-claro); }
+.ci-btn--destructive {
+  background: var(--background); color: var(--destructive); border-color: var(--destructive);
+  box-shadow: var(--shadow-xs);
+}
+.ci-btn--destructive:hover { background: #FBEDEC; }
+.ci-btn-chev { opacity: .55; }
+
+.ci-iconbtn {
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px;
+  border: 0; background: transparent; color: var(--muted-foreground);
+  border-radius: var(--radius-md); cursor: pointer;
+  transition: background-color .15s ease, color .15s ease;
+}
+.ci-iconbtn svg { width: 18px; height: 18px; }
+.ci-iconbtn:hover { background: var(--accent); color: var(--accent-foreground); }
+.ci-iconbtn--ghost { background: transparent; }
+
+/* ------ Badges & pills -------------------------------------------------- */
+.ci-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 24px; padding: 0 10px;
+  border-radius: var(--radius-full);
+  border: 1px solid transparent;
+  font-size: 13px; font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.ci-badge--primary    { background: var(--primary); color: var(--primary-foreground); }
+.ci-badge--secondary  { background: var(--secondary); color: var(--secondary-foreground); }
+.ci-badge--outline    { background: transparent; border-color: var(--border); color: var(--foreground); }
+.ci-badge--success    { background: #E3F2E8; color: #1F5C38; }
+.ci-badge--warning    { background: #FCEFD3; color: #6E4A06; }
+.ci-badge--soft       { background: var(--rp-lilas-claro); color: var(--rp-ameixa); }
+.ci-badge--destructive{ background: var(--destructive); color: white; }
+
+/* ------ Inputs / fields ------------------------------------------------- */
+.ci-field { display: grid; gap: 6px; }
+.ci-label { font-size: 14px; font-weight: 700; color: var(--foreground); }
+.ci-input-wrap { position: relative; }
+.ci-input, .ci-textarea, .ci-select {
+  display: block; width: 100%;
+  padding: 0 12px;
+  background: var(--background);
+  border: 1px solid var(--input);
+  border-radius: var(--radius-md);
+  font: var(--text-body);
+  color: var(--foreground);
+  box-shadow: var(--shadow-xs);
+  transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+  outline: none;
+}
+.ci-input, .ci-select { height: 44px; }
+.ci-textarea { padding: 10px 12px; min-height: 120px; resize: vertical; }
+.ci-input::placeholder, .ci-textarea::placeholder { color: var(--muted-foreground); }
+.ci-input:focus, .ci-textarea:focus, .ci-select:focus { border-color: var(--ring); box-shadow: var(--shadow-ring); }
+
+/* checkbox */
+.ci-checkbox {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 14px; cursor: pointer;
+  -webkit-user-select: none; user-select: none;
+}
+.ci-checkbox input { position: absolute; opacity: 0; pointer-events: none; }
+.ci-checkbox-box {
+  width: 18px; height: 18px;
+  border: 1.5px solid var(--input);
+  border-radius: 5px;
+  background: var(--background);
+  display: inline-flex; align-items: center; justify-content: center;
+  color: transparent;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.ci-checkbox-box svg { width: 12px; height: 12px; stroke-width: 3; }
+.ci-checkbox input:checked + .ci-checkbox-box {
+  background: var(--primary); border-color: var(--primary); color: white;
+}
+.ci-checkbox input:focus-visible + .ci-checkbox-box { box-shadow: var(--shadow-ring); }
+
+/* link */
+.ci-link {
+  color: var(--primary);
+  font-weight: 700;
+  background: none; border: 0; padding: 0; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px;
+}
+.ci-link:hover { color: var(--rp-ameixa); text-decoration-thickness: 2px; }
+.ci-link--sm { font-size: 14px; }
+
+/* spinner */
+.ci-spinner {
+  display: inline-block; width: 16px; height: 16px;
+  border: 2px solid currentColor; border-top-color: transparent;
+  border-radius: 50%; animation: ci-spin .8s linear infinite;
+}
+@keyframes ci-spin { to { transform: rotate(360deg); } }
+
+/* ------ Sidebar --------------------------------------------------------- */
+.ci-sidebar {
+  width: var(--sidebar-w-expanded);
+  flex-shrink: 0;
+  background: var(--sidebar);
+  border-right: 1px solid var(--sidebar-border);
+  display: flex; flex-direction: column;
+  height: 100vh; max-height: 100vh;
+  position: sticky; top: 0;
+  overflow: hidden;
+}
+.ci-sb-brand {
+  display: flex; align-items: center; gap: 10px;
+  padding: 18px 16px 14px;
+  color: var(--sidebar-foreground);
+}
+.ci-sb-brand-text { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.ci-sb-brand-plan { font-size: 13px; color: var(--muted-foreground); }
+
+.ci-sb-section { padding: 4px 8px; flex: 1; overflow-y: auto; }
+.ci-sb-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 2px; }
+
+.ci-sb-item {
+  width: 100%;
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px;
+  background: transparent; border: 0;
+  font-size: 15px; font-weight: 400;
+  color: var(--sidebar-foreground);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  text-align: left;
+  transition: background-color .15s ease, color .15s ease;
+}
+.ci-sb-item:hover { background: var(--sidebar-accent); color: var(--sidebar-accent-foreground); }
+.ci-sb-item:hover { text-decoration: none; }
+.ci-sb-item { position: relative; isolation: isolate; }
+.ci-sb-item-label { position: relative; }
+.ci-sb-item.is-active,
+.ci-sb-item.is-active:hover {
+  background: transparent;
+  color: var(--primary-foreground);
+  font-weight: 700;
+}
+/* Indicador do item ativo; desliza entre itens via `layoutId` (Motion). */
+.ci-sb-pill { position: absolute; inset: 0; z-index: -1; border-radius: var(--radius-full); background: var(--primary); }
+
+.ci-sb-footer {
+  padding: 8px;
+  border-top: 1px solid var(--sidebar-border);
+  display: flex; flex-direction: column; gap: 4px;
+}
+.ci-sb-user {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; padding: 8px;
+  background: transparent; border: 0;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  text-align: left;
+}
+.ci-sb-user:hover { background: var(--sidebar-accent); }
+.ci-sb-avatar {
+  width: 32px; height: 32px;
+  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
+  background: var(--rp-ameixa);
+  color: var(--rp-ambar);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+}
+.ci-sb-user-text { min-width: 0; flex: 1; }
+.ci-sb-user-name { font-size: 13px; font-weight: 700; color: var(--sidebar-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ci-sb-user-email { font-size: 12px; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ci-sb-logout {
+  display: flex; align-items: center; gap: 8px;
+  background: transparent; border: 0; padding: 8px 10px;
+  border-radius: var(--radius-md);
+  font-size: 13px; font-weight: 500;
+  color: var(--muted-foreground); cursor: pointer;
+  text-align: left;
+}
+.ci-sb-logout:hover { background: var(--sidebar-accent); color: var(--destructive); }
+.ci-sb-logout svg { width: 16px; height: 16px; }
+
+/* ------ Header ---------------------------------------------------------- */
+.ci-header {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px;
+  height: var(--header-h);
+  padding: 0 16px;
+  background: var(--background);
+  border-bottom: 1px solid var(--border);
+}
+.ci-header-left, .ci-header-right { display: flex; align-items: center; gap: 8px; }
+
+/* ------ App shell ------------------------------------------------------- */
+.ci-app { display: flex; min-height: 100vh; background: var(--background); }
+.ci-app-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ci-page { padding: 32px 36px 48px; }
+
+.ci-page-head {
+  display: flex; justify-content: space-between; align-items: flex-end; gap: 16px;
+  margin-bottom: 24px; flex-wrap: wrap;
+}
+.ci-page-sub { margin: 6px 0 0; color: var(--muted-foreground); }
+.ci-page-actions { display: flex; gap: 8px; align-items: center; }
+
+/* ------ KPI grid -------------------------------------------------------- */
+.ci-kpi-grid {
+  display: grid; gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+@media (min-width: 1280px) { .ci-kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+
+.ci-kpi {
+  position: relative;
+  background: var(--rp-lavanda);
+  border-radius: var(--radius-xl);
+  padding: 20px 22px 22px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.ci-kpi--dark { background: var(--rp-ameixa); color: #FFFFFF; }
+.ci-kpi-dot { width: 12px; height: 12px; border-radius: var(--radius-full); }
+.ci-kpi-title { margin: 0; font-size: 15px; font-weight: 700; color: inherit; }
+.ci-kpi-value {
+  font: 800 2.25rem/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-tight);
+  color: var(--primary);
+}
+.ci-kpi--dark .ci-kpi-value { color: var(--rp-ambar); }
+.ci-kpi-desc { margin: 4px 0 0; font-size: 12px; color: var(--muted-foreground); }
+
+/* ------ Table ------------------------------------------------------------ */
+.ci-table-wrap { overflow-x: auto; }
+.ci-table { width: 100%; border-collapse: collapse; min-width: 720px; }
+.ci-table thead tr { background: var(--muted); }
+.ci-table th {
+  text-align: left; padding: 12px 16px;
+  font: 700 12px/1.3 var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--rp-tinta-suave);
+}
+.ci-table td { padding: 12px 16px; font: var(--text-body-sm); border-top: 1px solid var(--border); }
+.ci-table tbody tr:hover { background: #FAF7FD; }
+
+/* ============================================================
+   Login card
+   ============================================================ */
+.ci-login--centered {
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 32px 16px;
+  background: var(--rp-lavanda);
+}
+.ci-login-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-xl);
+  padding: 36px 32px 28px;
+  color: var(--card-foreground);
+}
+.ci-login-card-head {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 20px;
+  margin-bottom: 24px;
+}
+.ci-login-title {
+  margin: 4px 0 4px;
+  font: 800 28px/1.15 var(--font-display);
+  letter-spacing: var(--tracking-tight);
+}
+.ci-login-sub { margin: 0; color: var(--muted-foreground); font-size: 15px; }
+.ci-login-form { display: flex; flex-direction: column; gap: 16px; }
+.ci-login-error {
+  background: #FBEDEC;
+  border: 1px solid #E8B4B0;
+  color: #8C1D17;
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  font-size: 14px;
+}
+.ci-login-foot { text-align: center; font-size: 13px; color: var(--muted-foreground); }
+
+/* ============================================================
+   Reduce motion
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01s !important; transition-duration: .01s !important; }
+}
+
+/* ------ Upload de imagem / ajuda de campo ------------------------------- */
+.ci-field-help { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted-foreground); }
+.ci-dropzone {
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  min-height: 180px; padding: 12px;
+  border: 2px dashed var(--rp-lilas); border-radius: var(--radius-xl);
+  background: var(--rp-lavanda); cursor: pointer; overflow: hidden;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+.ci-dropzone:hover, .ci-dropzone.is-dragging { border-color: var(--primary); background: #EFE6F8; }
+.ci-dropzone-empty { display: flex; flex-direction: column; gap: 6px; text-align: center; font-size: 14px; color: var(--muted-foreground); }
+.ci-dropzone-empty strong { color: var(--foreground); font-size: 15px; }
+.ci-dropzone-preview { max-width: 100%; max-height: 320px; border-radius: var(--radius-md); display: block; }
+.ci-dropzone-busy {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: rgb(245 240 250 / 0.85); font-weight: 700;
+}

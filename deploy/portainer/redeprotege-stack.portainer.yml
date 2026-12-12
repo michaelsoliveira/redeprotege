@@ -1,0 +1,147 @@
+# =============================================================================
+# RedeProtege — stack Portainer (Docker Swarm desta VPS)
+# =============================================================================
+# A VPS já tem Traefik nas portas 80/443.
+# Rede do Traefik: judify-network
+# Resolver: letsencryptresolver
+# Labels ficam no serviço Swarm, no mesmo formato dos stacks atuais.
+#
+#   https://redeprotege.org  → web:3000
+#   API fica só na rede interna. O navegador fala apenas com o Next.
+#
+# DNS: registro A de redeprotege.org → IP desta VPS.
+# www.redeprotege.org ainda não resolve; não incluir www no Host até o DNS existir,
+# senão o Let's Encrypt falha o certificado inteiro.
+#
+# Imagens:
+#   michaelsoliveira/redeprotege_api:${IMAGE_TAG}
+#   michaelsoliveira/redeprotege_web:${IMAGE_TAG}
+# A imagem web foi construída com NEXT_PUBLIC_APP_URL=https://redeprotege.org.
+# =============================================================================
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-redeprotege}
+    volumes:
+      - postgres_prod:/var/lib/postgresql/data
+    networks:
+      - redeprotege_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-redeprotege}"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+
+  # Sem labels Traefik e sem porta publicada.
+  api:
+    image: michaelsoliveira/redeprotege_api:${IMAGE_TAG:-latest}
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-redeprotege}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-8h}
+      PORT: "4000"
+      THROTTLE_TTL: "60000"
+      THROTTLE_LIMIT: "300"
+      NEWS_FEED_ENABLED: ${NEWS_FEED_ENABLED:-true}
+      NEWS_FEED_INTERVAL_MINUTES: ${NEWS_FEED_INTERVAL_MINUTES:-30}
+      NEWS_FEED_AUTO_PUBLISH: ${NEWS_FEED_AUTO_PUBLISH:-true}
+      NEWS_FEED_URLS: ${NEWS_FEED_URLS:-}
+      RUN_SEED_ON_BOOT: ${RUN_SEED_ON_BOOT:-false}
+      SEED_ADMIN_NAME: ${SEED_ADMIN_NAME:-}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
+    networks:
+      - redeprotege_net
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+
+  web:
+    image: michaelsoliveira/redeprotege_web:${IMAGE_TAG:-latest}
+    environment:
+      NODE_ENV: production
+      INTERNAL_API_URL: http://api:4000
+      JWT_SECRET: ${JWT_SECRET}
+      NEXT_PUBLIC_APP_URL: https://${DOMAIN}
+      COOKIE_NAME: ${COOKIE_NAME:-rp_session}
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
+    networks:
+      - redeprotege_net
+      - judify_network
+    # O provider Docker do Traefik desta VPS lê labels do container.
+    # O provider Swarm lê as labels de deploy abaixo.
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=judify-network"
+      - "traefik.swarm.network=judify-network"
+      - "traefik.http.routers.redeprotege.rule=Host(`${DOMAIN}`)"
+      - "traefik.http.routers.redeprotege.entrypoints=websecure"
+      - "traefik.http.routers.redeprotege.priority=1"
+      - "traefik.http.routers.redeprotege.tls=true"
+      - "traefik.http.routers.redeprotege.tls.certresolver=letsencryptresolver"
+      - "traefik.http.routers.redeprotege.service=redeprotege"
+      - "traefik.http.services.redeprotege.loadbalancer.server.port=3000"
+      - "traefik.http.services.redeprotege.loadbalancer.passHostHeader=true"
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+      labels:
+        - "traefik.enable=true"
+        - "traefik.docker.network=judify-network"
+        - "traefik.swarm.network=judify-network"
+        - "traefik.http.routers.redeprotege.rule=Host(`${DOMAIN}`)"
+        - "traefik.http.routers.redeprotege.entrypoints=websecure"
+        - "traefik.http.routers.redeprotege.priority=1"
+        - "traefik.http.routers.redeprotege.tls=true"
+        - "traefik.http.routers.redeprotege.tls.certresolver=letsencryptresolver"
+        - "traefik.http.routers.redeprotege.service=redeprotege"
+        - "traefik.http.services.redeprotege.loadbalancer.server.port=3000"
+        - "traefik.http.services.redeprotege.loadbalancer.passHostHeader=true"
+
+networks:
+  redeprotege_net:
+    driver: overlay
+    attachable: true
+  judify_network:
+    external: true
+    name: judify-network
+
+volumes:
+  postgres_prod:
+
+# =============================================================================
+# Portainer → Stack → Environment variables
+# =============================================================================
+# IMAGE_TAG=v0.1.0
+# DOMAIN=redeprotege.org
+# POSTGRES_USER=postgres
+# POSTGRES_PASSWORD=
+# POSTGRES_DB=redeprotege
+# JWT_SECRET=
+# JWT_EXPIRES_IN=8h
+# COOKIE_NAME=rp_session
+# NEWS_FEED_ENABLED=true
+# NEWS_FEED_INTERVAL_MINUTES=30
+# NEWS_FEED_AUTO_PUBLISH=true
+# NEWS_FEED_URLS=
+# RUN_SEED_ON_BOOT=false
+#
+# Primeiro boot, se o banco ainda estiver vazio:
+# RUN_SEED_ON_BOOT=true
+# SEED_ADMIN_NAME=Administrador RedeProtege
+# SEED_ADMIN_EMAIL=
+# SEED_ADMIN_PASSWORD=
+# Depois do seed, volte RUN_SEED_ON_BOOT=false e atualize o stack.
+# =============================================================================

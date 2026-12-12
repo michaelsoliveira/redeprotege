@@ -1,0 +1,95 @@
+services:
+  traefik:
+    # v3.0 negocia uma API antiga demais para o Docker Engine 29 (mínimo 1.40)
+    # e falha em ler os labels dos containers.
+    image: traefik:v3.6
+    command:
+      - --api.dashboard=true
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --entrypoints.web.address=:80
+    ports:
+      - "80:80"
+      - "8080:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks: [app-network]
+
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-postgres}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgres}
+      - POSTGRES_DB=${POSTGRES_DB:-redeprotege}
+    # 5433 no host para o modo `pnpm dev` (sem Docker) usar este mesmo banco.
+    # Não é 5432 porque essa porta já está tomada por outro projeto local.
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_local:/var/lib/postgresql/data
+    networks: [app-network]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-redeprotege}
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_EXPIRES_IN=8h
+      - PORT=4000
+      - THROTTLE_TTL=60000
+      - THROTTLE_LIMIT=300
+      # Tarja "Amapá agora" — coleta automática de manchetes (ver README).
+      - NEWS_FEED_ENABLED=${NEWS_FEED_ENABLED:-true}
+      - NEWS_FEED_INTERVAL_MINUTES=${NEWS_FEED_INTERVAL_MINUTES:-30}
+      - NEWS_FEED_AUTO_PUBLISH=${NEWS_FEED_AUTO_PUBLISH:-true}
+      - NEWS_FEED_URLS=${NEWS_FEED_URLS:-}
+      - SEED_ADMIN_NAME=${SEED_ADMIN_NAME:-Administrador RedeProtege}
+      - SEED_ADMIN_EMAIL=${SEED_ADMIN_EMAIL}
+      - SEED_ADMIN_PASSWORD=${SEED_ADMIN_PASSWORD}
+      - RUN_SEED_ON_BOOT=true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [app-network]
+    # ports: ["4000:4000"]   # uncomment ONLY for local debugging — never expose in prod
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_APP_URL: http://localhost
+    environment:
+      - NODE_ENV=production
+      - INTERNAL_API_URL=http://api:4000
+      - JWT_SECRET=${JWT_SECRET}
+      # Tem que ser exatamente a origem que o navegador usa, senão o proxy do
+      # BFF rejeita as gravações do admin com 403 "Origem inválida".
+      - NEXT_PUBLIC_APP_URL=http://localhost
+      - COOKIE_NAME=rp_session
+    depends_on:
+      - api
+    networks: [app-network]
+    labels:
+      - "traefik.enable=true"
+      # Só localhost: o Chromium resolve domínios `.local` por mDNS e ignora o
+      # /etc/hosts, e o cookie de sessão vem com `Secure` — que o navegador
+      # descarta em http puro, exceto em localhost (origem confiável).
+      - "traefik.http.routers.web.rule=Host(`localhost`)"
+      - "traefik.http.routers.web.entrypoints=web"
+      - "traefik.http.services.web.loadbalancer.server.port=3000"
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  postgres_local:
