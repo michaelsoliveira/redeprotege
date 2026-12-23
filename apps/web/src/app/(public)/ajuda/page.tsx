@@ -63,14 +63,20 @@ export default async function AjudaPage({
                       )}
                     </div>
                     {org.phone && (
-                      <a
-                        href={`tel:${org.phone.replace(/[^\d+]/g, '')}`}
-                        className="ci-btn ci-btn--outline"
-                        style={{ fontVariantNumeric: 'tabular-nums', background: '#fff' }}
-                      >
-                        <Icon name="telefone" size={18} />
-                        {org.phone}
-                      </a>
+                      // Um botão por número: "(96) 1111-1111 / (96) 2222-2222" são duas ligações.
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                        {org.phone.split(/[/;,]/).map((p) => p.trim()).filter(Boolean).map((phone) => (
+                          <a
+                            key={phone}
+                            href={`tel:${phone.replace(/[^\d+]/g, '')}`}
+                            className="ci-btn ci-btn--outline"
+                            style={{ fontVariantNumeric: 'tabular-nums', background: '#fff' }}
+                          >
+                            <Icon name="telefone" size={18} />
+                            {phone}
+                          </a>
+                        ))}
+                      </div>
                     )}
                   </article>
                 </StaggerItem>

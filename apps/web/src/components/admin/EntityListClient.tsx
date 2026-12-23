@@ -86,6 +86,7 @@ export function EntityListClient({
   reloadSignal?: number;
 }) {
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -113,12 +114,19 @@ export function EntityListClient({
 
   async function act(id: string, action: 'publish' | 'unpublish' | 'delete') {
     setBusyId(id);
+    setActionError(null);
     try {
+      let res: Response;
       if (action === 'delete') {
         if (!confirm('Excluir este registro? Esta ação não pode ser desfeita.')) return;
-        await fetch(`/api/admin/${entity}/${id}`, { method: 'DELETE' });
+        res = await fetch(`/api/admin/${entity}/${id}`, { method: 'DELETE' });
       } else {
-        await fetch(`/api/admin/${entity}/${id}/${action}`, { method: 'PATCH' });
+        res = await fetch(`/api/admin/${entity}/${id}/${action}`, { method: 'PATCH' });
+      }
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        setActionError(data?.message ? String(data.message) : `Não foi possível concluir a ação (${res.status}).`);
+        return;
       }
       await load();
     } finally {
@@ -133,6 +141,7 @@ export function EntityListClient({
           <Link href={`${basePath}/novo`} className="ci-btn ci-btn--primary">Novo</Link>
         </div>
       )}
+      {actionError && <div role="alert" className="ci-login-error" style={{ marginBottom: 16 }}>{actionError}</div>}
       {loadError && <div className="ci-login-error" style={{ marginBottom: 16 }}>{loadError}</div>}
 
       <div className="ds-card ci-table-wrap">

@@ -50,7 +50,7 @@ export function QuickExitButton() {
       type="button"
       onClick={exit}
       className="rp-exit"
-      aria-label="Sair rápido do site (ou pressione Esc três vezes)"
+      aria-label="Sair do site: saída rápida (ou pressione Esc três vezes)"
       title="Sair rápido (Esc x3)"
     >
       <Icon name="sair" size={18} />

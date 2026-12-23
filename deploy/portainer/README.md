@@ -8,8 +8,8 @@ Não suba outro Traefik: as portas 80 e 443 já estão ocupadas.
 
 Publicadas em `linux/amd64` e `linux/arm64`:
 
-- `michaelsoliveira/redeprotege_api:v0.1.0`
-- `michaelsoliveira/redeprotege_web:v0.1.0`
+- `michaelsoliveira/redeprotege_api:v0.2.0`
+- `michaelsoliveira/redeprotege_web:v0.2.0`
 
 A imagem web foi construída com `NEXT_PUBLIC_APP_URL=https://redeprotege.org`. Esse valor entra no build. Se o domínio mudar, reconstrua a imagem web.
 
@@ -29,7 +29,7 @@ A imagem web foi construída com `NEXT_PUBLIC_APP_URL=https://redeprotege.org`. 
 3. Cole `deploy/portainer/redeprotege-stack.portainer.yml`
 4. Environment variables:
    ```env
-   IMAGE_TAG=v0.1.0
+   IMAGE_TAG=v0.2.0
    DOMAIN=redeprotege.org
    POSTGRES_USER=postgres
    POSTGRES_PASSWORD=

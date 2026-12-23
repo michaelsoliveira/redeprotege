@@ -69,6 +69,37 @@ async function main() {
     },
   });
 
+  const leiVicaria = await prisma.source.upsert({
+    where: { id: 'src-lei-15384' },
+    update: {},
+    create: {
+      id: 'src-lei-15384',
+      title: 'Lei nº 11.340/2006, com a Lei nº 15.384/2026',
+      publisher: 'Presidência da República',
+      citation: 'Lei nº 15.384, de 9 de abril de 2026',
+      url: 'https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2026/Lei/L15384.htm',
+      publishedAt: new Date('2026-04-10'),
+    },
+  });
+
+  // Fonte das perguntas sobre o funcionamento da própria plataforma.
+  const plataforma = await prisma.source.upsert({
+    where: { id: 'src-redeprotege' },
+    update: {},
+    create: { id: 'src-redeprotege', title: 'RedeProtege: funcionamento da plataforma', publisher: 'RedeProtege' },
+  });
+
+  const policiaCivilAp = await prisma.source.upsert({
+    where: { id: 'src-pcap' },
+    update: {},
+    create: {
+      id: 'src-pcap',
+      title: 'Polícia Civil do Amapá: unidades especializadas',
+      publisher: 'Governo do Estado do Amapá',
+      url: 'https://policiacivil.portal.ap.gov.br/pagina/unidades-policiais/especializadas',
+    },
+  });
+
   // 2. Admin user --------------------------------------------------------------
   const seedEmail = process.env.SEED_ADMIN_EMAIL;
   const seedPassword = process.env.SEED_ADMIN_PASSWORD;
@@ -92,7 +123,7 @@ async function main() {
 
   const by = { updatedById: admin.id, status: 'PUBLISHED' as const };
 
-  // 3. Violence types (Lei nº 11.340/2006, art. 7º, I–V) -----------------------
+  // 3. Violence types (Lei nº 11.340/2006, art. 7º, I–VI) -----------------------
   const violenceTypesData = [
     {
       slug: 'violencia-fisica',
@@ -151,6 +182,20 @@ async function main() {
       description: 'Conduta que configure calúnia, difamação ou injúria.',
       examples: ['Acusar falsamente de um crime', 'Espalhar boatos para difamar', 'Ofender publicamente a honra da pessoa'],
     },
+    {
+      slug: 'violencia-vicaria',
+      name: 'Violência vicária',
+      legalArticle: 'art. 7º, VI',
+      accentColor: 'var(--accent-rose)',
+      description:
+        'Violência praticada contra filhos, parentes, dependentes ou pessoas da rede de apoio da mulher, com o objetivo de atingi-la.',
+      examples: [
+        'Agredir ou ameaçar os filhos para fazer a mulher sofrer',
+        'Machucar um parente para punir ou controlar a mulher',
+        'Atacar uma pessoa que apoia a mulher para atingi-la',
+      ],
+      sourceId: leiVicaria.id,
+    },
   ];
 
   const violenceTypes: Record<string, string> = {};
@@ -158,7 +203,7 @@ async function main() {
     const record = await prisma.violenceType.upsert({
       where: { slug: v.slug },
       update: {},
-      create: { ...v, orderIndex: i, sourceId: mariaDaPenha.id, ...by },
+      create: { sourceId: mariaDaPenha.id, ...v, orderIndex: i, ...by },
     });
     violenceTypes[v.slug] = record.id;
   }
@@ -229,7 +274,7 @@ async function main() {
   for (const [i, f] of faqData.entries()) {
     const existing = await prisma.faq.findFirst({ where: { question: f.question } });
     if (!existing) {
-      await prisma.faq.create({ data: { ...f, orderIndex: i, ...by } });
+      await prisma.faq.create({ data: { ...f, orderIndex: i, sourceId: plataforma.id, ...by } });
     }
   }
 
@@ -339,16 +384,18 @@ async function main() {
     }
   }
 
+  // Dados de demonstração nascem como RASCUNHO: um endereço errado pode atrasar um
+  // pedido de ajuda. Só publique após confirmar com o órgão e informar a fonte.
   // 9. Organizations -------------------------------------------------------------
-  const orgsData: { name: string; type: OrgType; city: string; uf: string; address: string; hours: string; phone: string }[] = [
+  const orgsData: { name: string; type: OrgType; city: string; uf: string; address: string; hours?: string; phone: string; sourceId?: string }[] = [
     {
       name: 'Delegacia Especializada de Atendimento à Mulher',
       type: OrgType.DEAM,
       city: 'Macapá',
       uf: 'AP',
-      address: 'Av. Exemplo, 1200 — Centro, Macapá/AP',
-      hours: 'Atendimento 24 horas',
-      phone: '(96) 98403-5882 / (96) 3212-8136',
+      address: 'Rua São José, s/nº — Centro, Macapá/AP',
+      phone: '(96) 98403-5882',
+      sourceId: policiaCivilAp.id,
     },
     {
       name: 'Centro de Referência de Atendimento à Mulher',
@@ -408,7 +455,7 @@ async function main() {
   for (const [i, o] of orgsData.entries()) {
     const existing = await prisma.organization.findFirst({ where: { name: o.name, city: o.city } });
     if (!existing) {
-      await prisma.organization.create({ data: { ...o, orderIndex: i, ...by } });
+      await prisma.organization.create({ data: { ...o, orderIndex: i, updatedById: admin.id, status: 'DRAFT' } });
     }
   }
 

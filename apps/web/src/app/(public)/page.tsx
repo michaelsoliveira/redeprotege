@@ -11,7 +11,7 @@ import { FloatIn, Reveal, Stagger, StaggerItem } from '@/components/motion/primi
 export const dynamic = 'force-dynamic';
 
 const HOME_CARDS: { href: string; title: string; text: string; icon: IconName }[] = [
-  { href: '/entenda', title: 'Entenda a violência', text: 'As cinco formas descritas na Lei Maria da Penha, com exemplos.', icon: 'psicologica' },
+  { href: '/entenda', title: 'Entenda a violência', text: 'As formas descritas na Lei Maria da Penha, com exemplos.', icon: 'psicologica' },
   { href: '/quiz', title: 'Isso é violência?', text: 'Situações comuns explicadas sem diagnóstico jurídico.', icon: 'pergunta' },
   { href: '/direitos', title: 'Conheça seus direitos', text: 'Medidas protetivas, atendimento gratuito e como pedir.', icon: 'medidaProtetiva' },
   { href: '/ajuda', title: 'Onde procurar ajuda', text: 'Serviços da rede de atendimento por estado e município.', icon: 'rede' },
@@ -69,8 +69,8 @@ export default async function HomePage() {
               <p className="rp-hero-call" style={{ margin: 0 }}>
                 <span style={{ color: 'var(--rp-ambar)' }}><Icon name="telefone" size={22} /></span>
                 <span>
-                  <strong>Ligue 180</strong> — Central de Atendimento à Mulher, gratuita, 24h · Em perigo imediato,{' '}
-                  <strong>190</strong>
+                  <a href="tel:180"><strong>Ligue 180</strong></a> — Central de Atendimento à Mulher, gratuita, 24h · Em perigo imediato,{' '}
+                  <a href="tel:190"><strong>190</strong></a>
                 </span>
               </p>
             </StaggerItem>
@@ -91,13 +91,13 @@ export default async function HomePage() {
             {/* Telefones sem animação de entrada: conteúdo crítico, sempre visível. */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {hotlines.map((line) => (
-                <div key={line.id} className="rp-hotline">
+                <a key={line.id} href={`tel:${line.number.replace(/[^\d+]/g, '')}`} className="rp-hotline">
                   <span className="rp-hotline-num">{line.number}</span>
                   <span style={{ minWidth: 0 }}>
                     <span className="rp-hotline-name">{line.name}</span>
                     <span className="rp-hotline-detail">{line.detail}</span>
                   </span>
-                </div>
+                </a>
               ))}
             </div>
             <p className="ds-body-sm rp-muted" style={{ margin: '16px 0 0' }}>
