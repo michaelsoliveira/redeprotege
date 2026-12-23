@@ -1,4 +1,4 @@
-import { ContentStatus, OrgType } from '@prisma/client';
+import { OrgType } from '@prisma/client';
 import { IsEnum, IsInt, IsLatitude, IsLongitude, IsOptional, IsString, Length, Min } from 'class-validator';
 
 export class CreateOrganizationDto {
@@ -39,10 +39,6 @@ export class CreateOrganizationDto {
   @IsInt()
   @Min(0)
   orderIndex?: number;
-
-  @IsOptional()
-  @IsEnum(ContentStatus)
-  status?: ContentStatus;
 
   @IsOptional()
   @IsString()

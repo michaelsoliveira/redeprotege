@@ -12,7 +12,7 @@ export default async function EntendaPage() {
 
   return (
     <main>
-      <PageHead eyebrow="Entenda a violência · art. 7º" title="As cinco formas previstas na Lei Maria da Penha">
+      <PageHead eyebrow="Entenda a violência · art. 7º" title="Formas de violência previstas na Lei Maria da Penha">
         O artigo 7º da Lei nº 11.340/2006 descreve as formas de violência doméstica e familiar contra a mulher. Os
         exemplos abaixo são explicativos e não substituem orientação jurídica individual.
       </PageHead>

@@ -1,5 +1,4 @@
-import { ContentStatus } from '@prisma/client';
-import { IsEnum, IsInt, IsOptional, IsString, Matches, Min } from 'class-validator';
+import { IsInt, IsOptional, IsString, Matches, Min } from 'class-validator';
 
 export class CreateServiceGuideDto {
   @IsString()
@@ -16,10 +15,6 @@ export class CreateServiceGuideDto {
   @IsInt()
   @Min(0)
   orderIndex?: number;
-
-  @IsOptional()
-  @IsEnum(ContentStatus)
-  status?: ContentStatus;
 
   @IsOptional()
   @IsString()

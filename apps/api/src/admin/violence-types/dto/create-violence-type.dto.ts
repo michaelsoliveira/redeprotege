@@ -1,5 +1,4 @@
-import { ContentStatus } from '@prisma/client';
-import { ArrayMaxSize, IsArray, IsEnum, IsOptional, IsString, IsInt, MaxLength, Min, Matches } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsOptional, IsString, IsInt, MaxLength, Min, Matches } from 'class-validator';
 
 export class CreateViolenceTypeDto {
   @IsString()
@@ -31,10 +30,6 @@ export class CreateViolenceTypeDto {
   @IsInt()
   @Min(0)
   orderIndex?: number;
-
-  @IsOptional()
-  @IsEnum(ContentStatus)
-  status?: ContentStatus;
 
   @IsOptional()
   @IsString()

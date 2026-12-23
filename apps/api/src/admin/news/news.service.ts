@@ -24,6 +24,7 @@ export class NewsService extends BaseAdminService<
   protected readonly delegate;
   // Nunca inclui `coverImage`: a relação traz os bytes da imagem.
   protected readonly include = {};
+  protected readonly requiresSource = false;
 
   constructor(private readonly prisma: PrismaService) {
     super();

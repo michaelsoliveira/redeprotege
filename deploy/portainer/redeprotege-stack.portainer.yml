@@ -124,7 +124,7 @@ volumes:
 # =============================================================================
 # Portainer → Stack → Environment variables
 # =============================================================================
-# IMAGE_TAG=v0.1.0
+# IMAGE_TAG=v0.2.0
 # DOMAIN=redeprotege.org
 # POSTGRES_USER=postgres
 # POSTGRES_PASSWORD=

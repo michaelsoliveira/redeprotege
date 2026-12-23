@@ -1,4 +1,4 @@
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { ContentStatus } from '@prisma/client';
 
 interface ContentDelegate<T, CreateInput, UpdateInput> {
@@ -19,6 +19,8 @@ export abstract class BaseAdminService<T extends { id: string }, CreateInput, Up
   protected abstract readonly delegate: ContentDelegate<T, CreateInput, UpdateInput>;
   protected abstract readonly entityLabel: string;
   protected readonly include: Record<string, unknown> = { source: true };
+  /** Conteúdo público precisa de fonte oficial. Só notícias (com fonte em texto) dispensam. */
+  protected readonly requiresSource: boolean = true;
 
   async findAll(): Promise<T[]> {
     return this.delegate.findMany({ include: this.include, orderBy: { orderIndex: 'asc' } });
@@ -35,7 +37,10 @@ export abstract class BaseAdminService<T extends { id: string }, CreateInput, Up
   }
 
   async update(id: string, data: UpdateInput, updatedById: string): Promise<T> {
-    await this.findOne(id);
+    const current = await this.findOne(id);
+    const { status } = current as { status?: ContentStatus };
+    const { sourceId } = data as { sourceId?: string | null };
+    if (status === ContentStatus.PUBLISHED && sourceId !== undefined) this.assertSource(sourceId);
     return this.delegate.update({ where: { id }, data: { ...data, updatedById } as UpdateInput });
   }
 
@@ -45,11 +50,19 @@ export abstract class BaseAdminService<T extends { id: string }, CreateInput, Up
   }
 
   async publish(id: string, updatedById: string): Promise<T> {
+    const { sourceId } = (await this.findOne(id)) as { sourceId?: string | null };
+    this.assertSource(sourceId);
     return this.setStatus(id, ContentStatus.PUBLISHED, updatedById);
   }
 
   async unpublish(id: string, updatedById: string): Promise<T> {
     return this.setStatus(id, ContentStatus.DRAFT, updatedById);
+  }
+
+  private assertSource(sourceId?: string | null): void {
+    if (this.requiresSource && !sourceId) {
+      throw new BadRequestException('Informe a fonte oficial antes de publicar este conteúdo.');
+    }
   }
 
   private async setStatus(id: string, status: ContentStatus, updatedById: string): Promise<T> {

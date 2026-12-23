@@ -14,6 +14,11 @@ const NEWS_CARD_SELECT = {
   coverImage: { select: { width: true, height: true } },
 } as const;
 
+/** "Macapá" e "macapa" precisam encontrar o mesmo município. */
+function normalizeText(text: string): string {
+  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
+
 const PUBLISHED_ORDERED = { where: { status: 'PUBLISHED' as const }, orderBy: { orderIndex: 'asc' as const } };
 
 @Injectable()
@@ -45,15 +50,16 @@ export class PublicService {
   }
 
   async organizations(filters: { uf?: string; city?: string; type?: string }) {
-    return this.prisma.organization.findMany({
+    const rows = await this.prisma.organization.findMany({
       where: {
         status: 'PUBLISHED',
         ...(filters.uf ? { uf: filters.uf } : {}),
-        ...(filters.city ? { city: { contains: filters.city, mode: 'insensitive' } } : {}),
         ...(filters.type ? { type: filters.type as OrgType } : {}),
       },
       orderBy: { orderIndex: 'asc' },
     });
+    const city = normalizeText(filters.city ?? '');
+    return city ? rows.filter((r) => normalizeText(r.city).includes(city)) : rows;
   }
 
   organizationTypes() {

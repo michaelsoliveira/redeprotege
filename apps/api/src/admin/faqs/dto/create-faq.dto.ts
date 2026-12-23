@@ -1,5 +1,4 @@
-import { ContentStatus } from '@prisma/client';
-import { IsEnum, IsInt, IsOptional, IsString, Min } from 'class-validator';
+import { IsInt, IsOptional, IsString, Min } from 'class-validator';
 
 export class CreateFaqDto {
   @IsString()
@@ -12,10 +11,6 @@ export class CreateFaqDto {
   @IsInt()
   @Min(0)
   orderIndex?: number;
-
-  @IsOptional()
-  @IsEnum(ContentStatus)
-  status?: ContentStatus;
 
   @IsOptional()
   @IsString()

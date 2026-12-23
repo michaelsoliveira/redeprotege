@@ -107,13 +107,17 @@ Nada é gravado no navegador: fechada, ela reaparece ao recarregar.
 
 ## Dados de exemplo (seed)
 
-O seed (`apps/api/prisma/seed.ts`) recria o conteúdo de demonstração do protótipo original: os 5 tipos de
+O seed (`apps/api/prisma/seed.ts`) recria o conteúdo de demonstração do protótipo original: os 6 tipos de
 violência do art. 7º da Lei Maria da Penha, 4 direitos, 5 perguntas frequentes, os 3 telefones úteis (190/180/100),
 2 guias de serviço, 6 situações do quiz e 7 organizações de exemplo em Macapá/AP e Belém/PA.
 
-**Atenção**: endereços, telefones e horários das organizações são fictícios (dados de demonstração). Antes de
-colocar em produção, a instituição responsável deve revisar e substituir todo esse conteúdo pelo painel admin —
-é exatamente para isso que o CMS existe.
+**Atenção**: as organizações entram como **rascunho** e não aparecem no portal. Só a DEAM traz dados da página
+oficial da Polícia Civil do Amapá; as demais são fictícias. Confirme endereço, telefone e horário com cada órgão,
+informe a fonte e publique pelo painel. A migração `2_content_review` aplica a mesma regra a bancos já semeados,
+sem alterar registros editados pela equipe.
+
+Regras de publicação: o `status` só muda pelas rotas `/publish` e `/unpublish` (papel `ADMIN`), e nenhum conteúdo,
+exceto notícias, é publicado sem fonte. Um `EDITOR` ainda pode alterar o texto de um item já publicado.
 
 ## Segurança
 
